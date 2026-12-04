@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+ 
+# Virtual environments
+.venv/
+venv/
+env/
+ 
+# Environment variables
+.env
+.env.*
+ 
+# Allow example environment file
+!.env.example
+ 
+# IDE
+.vscode/
+.idea/
+ 
+# Streamlit
+.streamlit/secrets.toml
+ 
+# Generated storage
+storage/vector_store/
+storage/graph_store/
+storage/database/
+ 
+# Generated knowledge data
+knowledge_base/processed_data/
+knowledge_base/chunks/
+ 
+# Logs
+*.log
+ 
+# OS
+.DS_Store
+Thumbs.db
