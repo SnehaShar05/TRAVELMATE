@@ -3,3 +3,10 @@ uvicorn[standard]
 pydantic
 pydantic-settings
 python-dotenv
+python-docx
+neo4j
+requests
+numpy
+faiss-cpu
+rank-bm25
+langchain-text-splitters

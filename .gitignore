@@ -37,3 +37,20 @@ knowledge_base/chunks/
 # OS
 .DS_Store
 Thumbs.db
+
+# Environment and secrets
+.env
+.env.*
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Generated FAISS index
+storage/vector_store/*.faiss
+
+# Local embedding cache
+storage/database/*.sqlite3
+storage/database/*.sqlite3-shm
+storage/database/*.sqlite3-wal
