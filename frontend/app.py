@@ -1,9 +1,7 @@
+
 import streamlit as st
 import requests
-
-# =====================================================
-# CONFIGURATION
-# =====================================================
+import uuid
 
 API_URL = "http://127.0.0.1:8000/api/chat"
 
@@ -14,32 +12,16 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
+# ================= CSS =================
 
-# =====================================================
-# HTML RENDER HELPER
-# =====================================================
-
-def render_html(content):
-    clean_content = "\n".join(
-        line.lstrip() for line in content.splitlines()
-    )
-
-    st.markdown(
-        clean_content,
-        unsafe_allow_html=True
-    )
-
-
-# =====================================================
-# CUSTOM CSS
-# =====================================================
-
-render_html("""
+st.markdown("""
 <style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap');
+
 .stApp {
-    background: #F5F7FA;
-    color: #172B4D;
-    font-family: 'Segoe UI', sans-serif;
+    background: linear-gradient(135deg, #F7F8FC 0%, #EEF4FA 100%);
+    color: #23344D;
+    font-family: 'DM Sans', sans-serif;
 }
 
 #MainMenu, footer, header {
@@ -47,234 +29,205 @@ render_html("""
 }
 
 .block-container {
-    max-width: 1350px;
-    padding: 2rem 3rem 3rem 3rem;
+    max-width: 1400px;
+    padding: 2rem 3rem 3rem;
 }
 
 /* SIDEBAR */
 
-[data-testid="stSidebar"] {
-    background: #102A43 !important;
-    border-right: 1px solid #29465F;
-}
-
+[data-testid="stSidebar"],
 [data-testid="stSidebar"] > div {
-    background: #102A43 !important;
+    background: linear-gradient(180deg, #142D4E 0%, #1B4161 100%) !important;
 }
 
 [data-testid="stSidebar"] p,
 [data-testid="stSidebar"] span,
 [data-testid="stSidebar"] label {
-    color: #EAF2F8;
+    color: #E8F1FA;
 }
 
 [data-testid="stSidebar"] .stButton > button {
-    background: #1D4567 !important;
-    color: #FFFFFF !important;
-    border: 1px solid #345B78 !important;
-    border-radius: 11px !important;
+    background: rgba(255,255,255,0.08) !important;
+    color: #F3F7FC !important;
+    border: 1px solid rgba(255,255,255,0.10) !important;
+    border-radius: 12px !important;
     min-height: 45px;
-    font-weight: 600 !important;
-    text-align: left !important;
-}
-
-[data-testid="stSidebar"] .stButton > button p,
-[data-testid="stSidebar"] .stButton > button span {
-    color: #FFFFFF !important;
+    font-weight: 600;
+    transition: all 0.2s ease;
 }
 
 [data-testid="stSidebar"] .stButton > button:hover {
-    background: #276678 !important;
-    border-color: #4FD1C5 !important;
+    background: #287D85 !important;
+    border-color: #69D7CB !important;
+    transform: translateX(3px);
 }
-
-[data-testid="stSidebar"] hr {
-    border-color: #345B78 !important;
-}
-
-/* LOGO */
 
 .logo {
-    font-size: 29px;
+    font-size: 30px;
     font-weight: 800;
-    color: #FFFFFF;
+    color: white;
+    padding: 10px 0;
     letter-spacing: -1px;
 }
 
 .logo span {
-    color: #4FD1C5;
+    color: #68DDD0;
 }
 
-.logo-caption {
-    color: #A9C0D3;
-    font-size: 10px;
-    letter-spacing: 2px;
+.sidebar-label {
+    color: #9DB8CF !important;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-top: 18px;
 }
 
 /* HERO */
 
 .hero {
-    background: linear-gradient(120deg, #102A43, #1D4567);
-    border-radius: 23px;
-    padding: 42px;
-    margin-bottom: 30px;
-    box-shadow: 0 12px 30px rgba(16, 42, 67, 0.12);
+    background: linear-gradient(120deg, #142D4E 0%, #245879 65%, #287D85 100%);
+    border-radius: 25px;
+    padding: 48px;
+    margin-bottom: 32px;
+    box-shadow: 0 14px 35px rgba(25, 62, 91, 0.16);
+    position: relative;
+    overflow: hidden;
 }
 
 .hero-tag {
-    display: inline-block;
-    background: rgba(79, 209, 197, 0.15);
-    color: #7DE8DF;
-    border: 1px solid rgba(79, 209, 197, 0.35);
-    border-radius: 30px;
-    padding: 8px 15px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: 1px;
+    color: #80E5D8;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 15px;
 }
 
 .hero h1 {
-    color: #FFFFFF !important;
-    font-size: 39px;
+    color: white !important;
+    font-size: 42px;
     font-weight: 800;
     line-height: 1.2;
-    margin: 20px 0 12px 0;
 }
 
 .hero p {
-    color: #D9EAF7 !important;
+    color: #E0EDF7 !important;
     font-size: 15px;
-    line-height: 1.7;
+    margin-top: 12px;
 }
 
 /* HEADINGS */
 
 .section-heading {
-    color: #102A43;
-    font-size: 23px;
+    color: #193653;
+    font-size: 25px;
     font-weight: 800;
-    margin-top: 32px;
-    margin-bottom: 17px;
+    margin: 34px 0 18px;
+    letter-spacing: -0.5px;
 }
 
 .section-subtitle {
-    color: #627D98;
-    font-size: 13px;
+    color: #71849A;
+    font-size: 14px;
     margin-bottom: 20px;
 }
 
-/* FEATURE CARDS */
+/* CARDS */
+
+.info-card, .destination-card {
+    background: rgba(255,255,255,0.92);
+    border: 1px solid #E2EAF2;
+    border-radius: 19px;
+    padding: 23px;
+    margin-bottom: 15px;
+    box-shadow: 0 5px 18px rgba(31, 65, 97, 0.045);
+    transition: all 0.25s ease;
+}
+
+.info-card:hover, .destination-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 25px rgba(31, 65, 97, 0.10);
+    border-color: #A7DDD7;
+}
 
 .info-card {
-    background: #FFFFFF;
-    border: 1px solid #E5EAF0;
-    border-radius: 16px;
-    padding: 20px;
-    min-height: 115px;
-    box-shadow: 0 5px 18px rgba(16, 42, 67, 0.04);
+    min-height: 125px;
 }
-
-.info-card h3 {
-    color: #102A43;
-    font-size: 19px;
-    margin-bottom: 7px;
-}
-
-.info-card p {
-    color: #627D98;
-    font-size: 12px;
-}
-
-/* DESTINATION CARDS */
 
 .destination-card {
-    background: #FFFFFF;
-    border: 1px solid #E5EAF0;
-    border-radius: 17px;
-    padding: 21px;
-    min-height: 175px;
-    box-shadow: 0 5px 18px rgba(16, 42, 67, 0.05);
+    min-height: 110px;
 }
 
-.destination-icon {
-    font-size: 38px;
-    margin-bottom: 15px;
-}
-
-.destination-card h3 {
-    color: #102A43;
+.info-card h3, .destination-card h3 {
+    color: #193653;
     font-size: 19px;
-    font-weight: 750;
+    font-weight: 800;
 }
 
-.destination-card p {
-    color: #627D98;
-    font-size: 12px;
+.info-card p, .destination-card p {
+    color: #71849A;
+    font-size: 13px;
 }
 
 /* BUTTONS */
 
 .stButton > button {
-    background: #FFFFFF;
-    color: #102A43;
-    border: 1px solid #D9E2EC;
-    border-radius: 11px;
-    min-height: 44px;
-    font-weight: 600;
-    transition: 0.2s;
+    background: white;
+    color: #244766;
+    border: 1px solid #D9E5EF;
+    border-radius: 12px;
+    min-height: 45px;
+    font-weight: 700;
+    transition: all 0.2s ease;
 }
 
 .stButton > button:hover {
-    background: #E6FFFA;
-    color: #116466;
-    border-color: #38B2AC;
+    background: #E5F8F5;
+    color: #167477;
+    border-color: #58C7BB;
 }
 
 /* CHAT */
 
 [data-testid="stChatMessage"] {
-    background: #FFFFFF;
-    border: 1px solid #E5EAF0;
-    border-radius: 16px;
-    padding: 16px;
-    margin-bottom: 13px;
+    background: rgba(255,255,255,0.94);
+    border: 1px solid #E1EAF1;
+    border-radius: 18px;
+    padding: 18px;
+    margin-bottom: 14px;
+    box-shadow: 0 4px 15px rgba(31,65,97,0.04);
 }
 
 [data-testid="stChatInput"] {
-    border-radius: 15px;
+    border-radius: 16px;
+}
+
+/* IMAGES */
+
+[data-testid="stImage"] img {
+    border-radius: 18px;
 }
 
 /* FOOTER */
 
 .footer {
     text-align: center;
-    padding: 25px 10px;
-    color: #829AB1;
+    padding: 28px;
+    color: #8194A8;
     font-size: 12px;
 }
 
-/* MOBILE */
-
-@media (max-width: 768px) {
-    .block-container {
-        padding: 1rem;
-    }
-
-    .hero {
-        padding: 25px;
-    }
-
-    .hero h1 {
-        font-size: 29px;
-    }
+hr {
+    border-color: #DCE6EF;
 }
+
 </style>
-""")
+""", unsafe_allow_html=True)
 
 
-# =====================================================
-# SESSION STATE
-# =====================================================
+# ================= SESSION STATE =================
+
+if "current_page" not in st.session_state:
+    st.session_state.current_page = "Home"
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -285,65 +238,117 @@ if "conversations" not in st.session_state:
 if "pending_query" not in st.session_state:
     st.session_state.pending_query = None
 
+if "active_conversation_id" not in st.session_state:
+    st.session_state.active_conversation_id = None
 
-# =====================================================
-# HELPER FUNCTIONS
-# =====================================================
+
+# ================= CONVERSATION MANAGEMENT =================
+
+def save_current_conversation():
+
+    if not st.session_state.messages:
+        return
+
+    conversation_id = st.session_state.active_conversation_id
+
+    if conversation_id is None:
+
+        conversation_id = str(uuid.uuid4())
+
+        first_question = next(
+            (
+                message["content"]
+                for message in st.session_state.messages
+                if message["role"] == "user"
+            ),
+            "New Conversation"
+        )
+
+        st.session_state.conversations.append({
+            "id": conversation_id,
+            "title": first_question[:35],
+            "messages": st.session_state.messages.copy()
+        })
+
+        st.session_state.active_conversation_id = conversation_id
+
+    else:
+
+        for conversation in st.session_state.conversations:
+
+            if conversation["id"] == conversation_id:
+
+                conversation["messages"] = (
+                    st.session_state.messages.copy()
+                )
+
+                break
+
+
+def load_conversation(conversation_id):
+
+    for conversation in st.session_state.conversations:
+
+        if conversation["id"] == conversation_id:
+
+            st.session_state.messages = (
+                conversation["messages"].copy()
+            )
+
+            st.session_state.active_conversation_id = conversation_id
+            st.session_state.current_page = "Assistant"
+
+            st.rerun()
+
+
+# ================= NAVIGATION =================
+
+def navigate(page):
+
+    st.session_state.current_page = page
+    st.rerun()
+
 
 def new_chat():
-    if st.session_state.messages:
-        st.session_state.conversations.append(
-            st.session_state.messages.copy()
-        )
 
     st.session_state.messages = []
     st.session_state.pending_query = None
+    st.session_state.active_conversation_id = None
+    st.session_state.current_page = "Assistant"
 
+    st.rerun()
+
+
+# ================= SOURCES =================
 
 def show_sources(sources):
 
     if not sources:
         return
 
-    # Group chunks by document and city
-    grouped_sources = {}
+    grouped = {}
 
-    for source in sources:
+    for item in sources:
 
-        filename = source.get("source", "Unknown")
-        city = source.get("city") or "Not specified"
+        key = (
+            item.get("source", "Unknown"),
+            item.get("city", "Unknown")
+        )
 
-        key = (filename, city)
+        grouped.setdefault(key, [])
 
-        if key not in grouped_sources:
-            grouped_sources[key] = []
-
-        chunk_id = source.get("chunk_id")
-
-        if chunk_id and chunk_id not in grouped_sources[key]:
-            grouped_sources[key].append(chunk_id)
-
-    # Display grouped sources
     with st.expander("📚 View Knowledge Sources"):
 
-        for index, ((filename, city), chunks) in enumerate(
-            grouped_sources.items(), 1
+        for index, ((filename, city), _) in enumerate(
+            grouped.items(), 1
         ):
 
             st.markdown(f"**Source {index}: {filename}**")
-
-            st.caption(f"City: {city}")
-
-            st.caption(
-                f"Retrieved Chunks: {len(chunks)}"
-            )
-
-            if chunks:
-                st.caption(
-                    "Chunk IDs: " + ", ".join(chunks)
-                )
-
+            st.caption(f"📍 City: {city}")
             st.divider()
+
+
+# ================= CHAT FUNCTION =================
 
 def send_message(query):
 
@@ -357,34 +362,35 @@ def send_message(query):
         "content": query
     })
 
+    # Save immediately after first user message
+    save_current_conversation()
+
     with st.chat_message("assistant", avatar="✈️"):
 
         with st.spinner("TravelMate is planning your journey..."):
 
             try:
+
                 response = requests.post(
                     API_URL,
                     json={"query": query},
-                    timeout=90
+                    timeout=180
                 )
 
                 response.raise_for_status()
 
                 data = response.json()
 
-                # Get AI-generated answer
-                answer = data.get(
-                    "answer",
-                    "Sorry, I couldn't generate an answer."
-                )
-
+                answer = data.get("answer", "")
                 sources = data.get("sources", [])
 
-                # Validate answer
                 if not isinstance(answer, str) or not answer.strip():
-                    answer = "Sorry, I couldn't generate an answer."
 
-                # Validate sources
+                    answer = (
+                        "Sorry, I couldn't generate an answer. "
+                        "Please try again."
+                    )
+
                 if not isinstance(sources, list):
                     sources = []
 
@@ -398,355 +404,416 @@ def send_message(query):
                     "sources": sources
                 })
 
+                # Update conversation after AI response
+                save_current_conversation()
+
             except requests.exceptions.ConnectionError:
 
-                st.error(
-                    "Unable to connect to TravelMate server. "
-                    "Please start the backend."
+                error_message = (
+                    "Backend is not running. Please start FastAPI."
                 )
+
+                st.error(error_message)
 
             except requests.exceptions.Timeout:
 
-                st.error(
-                    "The request took too long. Please try again."
-                )
+                st.error("Request timed out. Please try again.")
 
             except requests.exceptions.HTTPError as error:
 
-                st.error(f"TravelMate API Error: {error}")
+                st.error(f"API Error: {error}")
 
             except Exception as error:
 
                 st.error(f"Something went wrong: {error}")
 
 
-# =====================================================
-# SIDEBAR
-# =====================================================
+# ================= CHAT PAGE =================
+
+def render_chat():
+
+    st.markdown(
+        '<div class="section-heading">💬 Your Travel Assistant</div>',
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="section-subtitle">Ask TravelMate anything about destinations, attractions, food and travel plans.</div>',
+        unsafe_allow_html=True
+    )
+    
+    if not st.session_state.messages:
+
+        st.markdown("### ✨ Try asking me...")
+
+        suggestions = [
+            "🏛️ Tell me about Delhi.",
+            "🌤️ What is the best time to visit Delhi?",
+            "🏰 Tell me about Jaipur.",
+            "🌸 What is the best time to visit Jaipur?"
+        ]
+
+        col1, col2 = st.columns(2)
+
+        for index, question in enumerate(suggestions):
+
+            with col1 if index % 2 == 0 else col2:
+
+                if st.button(
+                    question,
+                    key=f"suggestion_{index}",
+                    use_container_width=True
+                ):
+
+                    st.session_state.pending_query = question
+                    st.rerun()
+
+
+    for message in st.session_state.messages:
+
+        avatar = "🧑" if message["role"] == "user" else "✈️"
+
+        with st.chat_message(message["role"], avatar=avatar):
+
+            st.markdown(message["content"])
+
+            if message.get("sources"):
+                show_sources(message["sources"])
+
+    if st.session_state.pending_query:
+
+        pending = st.session_state.pending_query
+        st.session_state.pending_query = None
+
+        send_message(pending)
+        st.rerun()
+
+    query = st.chat_input(
+        "Ask anything about your next adventure..."
+    )
+
+    if query:
+
+        send_message(query)
+        st.rerun()
+
+
+# ================= SIDEBAR =================
 
 with st.sidebar:
 
-    render_html("""
-    <div class="logo">✈ Travel<span>Mate</span></div>
+    st.markdown(
+        '<div class="logo">✈ Travel<span>Mate</span></div>',
+        unsafe_allow_html=True
+    )
 
-    <div class="logo-caption">
-        YOUR INTELLIGENT TRAVEL COMPANION
-    </div>
-    """)
+    st.caption("YOUR AI TRAVEL COMPANION")
 
     st.divider()
 
-    if st.button(
-        "＋  New Conversation",
-        use_container_width=True
-    ):
+    if st.button("🏠  Home", use_container_width=True):
+        navigate("Home")
+
+    if st.button("🌍  Explore Destinations", use_container_width=True):
+        navigate("Explore")
+
+    if st.button("💬  AI Travel Assistant", use_container_width=True):
+        navigate("Assistant")
+
+    st.divider()
+
+    if st.button("＋  New Conversation", use_container_width=True):
         new_chat()
-        st.rerun()
 
-    render_html("""
-    <p style="color:#7DE8DF;font-size:11px;
-    font-weight:800;letter-spacing:2px;">DISCOVER</p>
-    """)
+    st.markdown(
+        '<div class="sidebar-label">RECENT CONVERSATIONS</div>',
+        unsafe_allow_html=True
+    )
 
-    if st.button(
-        "🌍  Explore Destinations",
-        use_container_width=True
-    ):
-        st.session_state.pending_query = None
-        st.rerun()
+    recent_conversations = list(
+        reversed(st.session_state.conversations[-8:])
+    )
 
-    if st.button(
-        "💬  AI Travel Assistant",
-        use_container_width=True
-    ):
-        st.session_state.pending_query = None
-        st.rerun()
+    if not recent_conversations:
 
-    render_html("""
-    <p style="color:#7DE8DF;font-size:11px;
-    font-weight:800;letter-spacing:2px;margin-top:25px;">
-    YOUR WORKSPACE
-    </p>
-    """)
-
-    st.caption("RECENT CONVERSATIONS")
-
-    if st.session_state.conversations:
-
-        for index, conversation in enumerate(
-            reversed(st.session_state.conversations[-5:])
-        ):
-
-            if conversation:
-
-                title = conversation[0]["content"][:24]
-
-                if st.button(
-                    f"💭 {title}",
-                    key=f"history_{index}",
-                    use_container_width=True
-                ):
-                    st.session_state.messages = conversation.copy()
-                    st.rerun()
-
-    else:
         st.caption("Your conversations will appear here.")
 
-    st.divider()
+    else:
 
-    render_html("""
-    <div style="
-        background:#1D4567;
-        border:1px solid #345B78;
-        padding:18px;
-        border-radius:14px;
-    ">
-        <p style="color:#7DE8DF;font-weight:800;">
-            ✦ TRAVEL SMARTER
-        </p>
+        for conversation in recent_conversations:
 
-        <p style="color:#EAF2F8;font-size:12px;line-height:1.6;">
-            Discover destinations, plan itineraries
-            and explore the world with AI.
-        </p>
+            title = conversation["title"]
+
+            if st.button(
+                f"💭  {title}",
+                key=f"history_{conversation['id']}",
+                use_container_width=True
+            ):
+
+                load_conversation(conversation["id"])
+
+
+# ================= HOME PAGE =================
+
+if st.session_state.current_page == "Home":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">✦ YOUR AI-POWERED TRAVEL COMPANION</div>
+        <h1>Where would you like<br>to go next?</h1>
+        <p>Discover beautiful destinations, explore new experiences and plan your next adventure with TravelMate.</p>
     </div>
-    """)
+    """, unsafe_allow_html=True)
 
-    render_html("""
-    <p style="color:#829AB1;font-size:10px;
-    margin-top:30px;text-align:center;">
-        TRAVELMATE • AI TRAVEL PLANNER
-    </p>
-    """)
+    st.markdown(
+        '<div class="section-heading">Your Travel Experience</div>',
+        unsafe_allow_html=True
+    )
 
+    c1, c2, c3 = st.columns(3)
 
-# =====================================================
-# MAIN HERO
-# =====================================================
+    with c1:
 
-render_html("""
-<div class="hero">
+        st.markdown("""
+        <div class="info-card">
+            <h3>🌍 Explore</h3>
+            <p>Discover exciting destinations and hidden gems.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
-    <div class="hero-tag">
-        ✦ YOUR AI-POWERED TRAVEL COMPANION
-    </div>
+    with c2:
 
-    <h1>
-        Where would you like<br>
-        to go next?
-    </h1>
+        st.markdown("""
+        <div class="info-card">
+            <h3>🧭 Discover</h3>
+            <p>Find attractions, local food and culture.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
-    <p>
-        Discover amazing destinations, create memorable journeys
-        <br>
-        and plan your next adventure with TravelMate.
-    </p>
+    with c3:
 
-</div>
-""")
+        st.markdown("""
+        <div class="info-card">
+            <h3>✈️ Plan</h3>
+            <p>Create memorable travel experiences.</p>
+        </div>
+        """, unsafe_allow_html=True)
 
+    st.markdown(
+        '<div class="section-heading">Explore Our Destinations</div>',
+        unsafe_allow_html=True
+    )
 
-# =====================================================
-# FEATURE CARDS
-# =====================================================
+    st.markdown(
+        '<div class="section-subtitle">Discover the charm of two incredible Indian cities.</div>',
+        unsafe_allow_html=True
+    )
 
-render_html("""
-<div class="section-heading">Your Travel Experience</div>
-""")
+    col1, col2 = st.columns(2)
 
-col1, col2, col3 = st.columns(3)
-
-with col1:
-
-    render_html("""
-    <div class="info-card">
-        <h3>🌍 Explore</h3>
-        <p>Discover exciting destinations around you.</p>
-    </div>
-    """)
-
-with col2:
-
-    render_html("""
-    <div class="info-card">
-        <h3>🧭 Discover</h3>
-        <p>Find attractions, culture and local experiences.</p>
-    </div>
-    """)
-
-with col3:
-
-    render_html("""
-    <div class="info-card">
-        <h3>✈️ Plan</h3>
-        <p>Get travel information for your next adventure.</p>
-    </div>
-    """)
-
-
-# =====================================================
-# DESTINATIONS - DELHI AND JAIPUR ONLY
-# =====================================================
-
-render_html("""
-<div class="section-heading">Explore Our Destinations</div>
-
-<div class="section-subtitle">
-    Discover the beauty, culture and heritage of Delhi and Jaipur.
-</div>
-""")
-
-destinations = [
-    {
-        "city": "Delhi",
-        "description": "Explore historical monuments, culture and food.",
-        "image": "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=900",
-        "prompt": "Best historical places to visit in Delhi"
-    },
-    {
-        "city": "Jaipur",
-        "description": "Discover royal palaces, forts and Rajasthani culture.",
-        "image": "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?w=900",
-        "prompt": "Plan a trip to Jaipur"
-    }
-]
-
-cols = st.columns(2)
-
-for col, destination in zip(cols, destinations):
-
-    with col:
+    with col1:
 
         st.image(
-            destination["image"],
+            "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=900",
             use_container_width=True
         )
 
-        render_html(f"""
+        st.markdown("""
         <div class="destination-card">
-            <h3>{destination['city']}</h3>
-            <p>{destination['description']}</p>
+            <h3>🏛️ Delhi</h3>
+            <p>Explore historical monuments, vibrant markets, local food and rich culture.</p>
         </div>
-        """)
+        """, unsafe_allow_html=True)
 
-        if st.button(
-            f"Explore {destination['city']} →",
-            key=f"destination_{destination['city']}",
+        if st.button("Explore Delhi →", use_container_width=True):
+            navigate("Delhi")
+
+    with col2:
+
+        st.image(
+            "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?w=900",
             use_container_width=True
-        ):
+        )
 
-            st.session_state.pending_query = destination["prompt"]
-            st.rerun()
+        st.markdown("""
+        <div class="destination-card">
+            <h3>🏰 Jaipur</h3>
+            <p>Experience royal palaces, magnificent forts and colourful Rajasthani culture.</p>
+        </div>
+        """, unsafe_allow_html=True)
+
+        if st.button("Explore Jaipur →", use_container_width=True):
+            navigate("Jaipur")
 
 
-# =====================================================
-# SUGGESTED PROMPTS
-# =====================================================
+# ================= EXPLORE PAGE =================
 
-render_html("""
-<div class="section-heading">Need Some Inspiration?</div>
-""")
+elif st.session_state.current_page == "Explore":
 
-prompts = [
-    "Best historical places to visit in Delhi",
-    "What are the famous attractions in Delhi?",
-    "What are the must-visit places in Jaipur?",
-    "Tell me about Jaipur's forts and palaces"
-]
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">✦ DISCOVER INDIA</div>
+        <h1>Explore Destinations</h1>
+        <p>Choose your favourite city and discover its attractions.</p>
+    </div>
+    """, unsafe_allow_html=True)
 
-prompt_cols = st.columns(2)
+    col1, col2 = st.columns(2)
 
-for index, prompt in enumerate(prompts):
+    with col1:
 
-    with prompt_cols[index % 2]:
-
-        if st.button(
-            f"✦  {prompt}",
-            key=f"prompt_{index}",
+        st.image(
+            "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=900",
             use_container_width=True
-        ):
+        )
 
-            st.session_state.pending_query = prompt
-            st.rerun()
+        st.markdown(
+            '<div class="destination-card"><h3>🏛️ Delhi</h3><p>History, heritage and amazing street food.</p></div>',
+            unsafe_allow_html=True
+        )
+
+        if st.button("Discover Delhi →", use_container_width=True):
+            navigate("Delhi")
+
+    with col2:
+
+        st.image(
+            "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?w=900",
+            use_container_width=True
+        )
+
+        st.markdown(
+            '<div class="destination-card"><h3>🏰 Jaipur</h3><p>Royal architecture and colourful markets.</p></div>',
+            unsafe_allow_html=True
+        )
+
+        if st.button("Discover Jaipur →", use_container_width=True):
+            navigate("Jaipur")
 
 
-# =====================================================
-# CHAT ASSISTANT
-# =====================================================
+# ================= CITY PAGES =================
+
+elif st.session_state.current_page in ("Delhi", "Jaipur"):
+
+    city = st.session_state.current_page
+
+    if city == "Delhi":
+
+        image = "https://images.unsplash.com/photo-1587474260584-136574528ed5?w=1200"
+
+        highlights = [
+            "Humayun's Tomb",
+            "India Gate",
+            "Lodhi Gardens",
+            "Old Delhi",
+            "Lotus Temple",
+            "Dilli Haat"
+        ]
+
+        prompt = (
+            "Suggest the best tourist places and "
+            "a one-day itinerary for Delhi."
+        )
+
+        description = (
+            "Discover the perfect blend of history, "
+            "culture, monuments and delicious food."
+        )
+
+    else:
+
+        image = "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a?w=1200"
+
+        highlights = [
+            "Amber Fort",
+            "Hawa Mahal",
+            "City Palace",
+            "Jantar Mantar",
+            "Jaipur Markets",
+            "Nahargarh Fort"
+        ]
+
+        prompt = (
+            "Suggest the best tourist places and "
+            "a one-day itinerary for Jaipur."
+        )
+
+        description = (
+            "Experience royal palaces, beautiful forts "
+            "and the colourful culture of Rajasthan."
+        )
+
+    st.image(image, use_container_width=True)
+
+    st.markdown(
+        f"""
+        <div class="hero">
+            <div class="hero-tag">✦ DESTINATION SPOTLIGHT</div>
+            <h1>{city}</h1>
+            <p>{description}</p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown(
+        '<div class="section-heading">📍 Destination Highlights</div>',
+        unsafe_allow_html=True
+    )
+
+    col1, col2 = st.columns(2)
+
+    for index, place in enumerate(highlights):
+
+        with col1 if index % 2 == 0 else col2:
+
+            st.markdown(
+                f"""
+                <div class="info-card">
+                    <h3>📍 {place}</h3>
+                    <p>Discover more about this destination with TravelMate.</p>
+                </div>
+                """,
+                unsafe_allow_html=True
+            )
+
+    st.write("")
+
+    if st.button(
+        f"✨ Explore {city} with AI",
+        use_container_width=True
+    ):
+
+        st.session_state.pending_query = prompt
+        navigate("Assistant")
+
+    if st.button("← Back to Destinations", use_container_width=True):
+        navigate("Explore")
+
+
+# ================= AI ASSISTANT =================
+
+elif st.session_state.current_page == "Assistant":
+
+    st.markdown("""
+    <div class="hero">
+        <div class="hero-tag">✦ YOUR PERSONAL TRAVEL PLANNER</div>
+        <h1>AI Travel Assistant</h1>
+        <p>Ask questions about Delhi, Jaipur, attractions, food and travel itineraries.</p>
+    </div>
+    """, unsafe_allow_html=True)
+
+    render_chat()
+
+
+# ================= FOOTER =================
 
 st.divider()
 
-render_html("""
-<div class="section-heading">💬 Your Travel Assistant</div>
-
-<div class="section-subtitle">
-    Ask questions and let TravelMate help you discover your next journey.
-</div>
-""")
-
-
-# Display previous messages
-
-for message in st.session_state.messages:
-
-    avatar = "🧑" if message["role"] == "user" else "✈️"
-
-    with st.chat_message(message["role"], avatar=avatar):
-
-        st.markdown(message["content"])
-
-        if message.get("sources"):
-            show_sources(message["sources"])
-
-
-# Handle selected destination or suggested prompt
-
-if st.session_state.pending_query:
-
-    pending = st.session_state.pending_query
-
-    st.session_state.pending_query = None
-
-    with st.chat_message("user", avatar="🧑"):
-        st.markdown(pending)
-
-    send_message(pending)
-
-    st.rerun()
-
-
-# Chat input
-
-user_query = st.chat_input(
-    "Ask anything about your next adventure..."
-)
-
-if user_query:
-
-    with st.chat_message("user", avatar="🧑"):
-        st.markdown(user_query)
-
-    send_message(user_query)
-
-    st.rerun()
-
-
-# =====================================================
-# FOOTER
-# =====================================================
-
-st.divider()
-
-render_html("""
+st.markdown("""
 <div class="footer">
-
-    <div style="font-size:22px;">✈️</div>
-
+    ✈️
     <p>Made for explorers, dreamers and travellers.</p>
-
-    <p style="font-size:10px;letter-spacing:1px;">
-        TRAVELMATE • AI-POWERED INTELLIGENT TRAVEL PLANNING ASSISTANT
-    </p>
-
+    <p>TRAVELMATE • AI-POWERED INTELLIGENT TRAVEL PLANNING ASSISTANT</p>
 </div>
-""")
+""", unsafe_allow_html=True)

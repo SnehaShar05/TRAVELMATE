@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
-from app.rag.answer_generator import generate_answer
+from app.rag.langchain_pipeline.pipeline import generate_answer
 
 router = APIRouter()
 
@@ -29,7 +29,7 @@ def chat(request: ChatRequest):
         )
 
     except Exception as error:
-        print("TRAVELMATE ERROR:", repr(error))
+        print("TRAVELMATE ERROR DETAILS:", str(error))
         raise HTTPException(
             status_code=503,
             detail=f"TravelMate error: {str(error)}"
