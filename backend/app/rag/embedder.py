@@ -28,7 +28,7 @@ MODEL_NAME = os.getenv(
 )
 
 EMBEDDING_DIMENSIONS = int(
-    os.getenv("EMBEDDING_DIMENSIONS", "746")
+    os.getenv("EMBEDDING_DIMENSIONS", "736")
 )
 
 # Start conservatively. Increase only after checking API limits.

@@ -17,7 +17,7 @@ load_dotenv(ENV_PATH, override=True)
 
 API_URL = os.getenv("EMBEDDING_API_URL")
 API_KEY = os.getenv("EMBEDDING_API_KEY")
-DIMENSIONS = int(os.getenv("EMBEDDING_DIMENSIONS", "746"))
+DIMENSIONS = int(os.getenv("EMBEDDING_DIMENSIONS", "736"))
 
 if not API_URL or not API_KEY:
     raise ValueError("Embedding API configuration missing")

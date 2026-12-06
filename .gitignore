@@ -53,4 +53,4 @@ storage/vector_store/*.faiss
 # Local embedding cache
 storage/database/*.sqlite3
 storage/database/*.sqlite3-shm
-storage/database/*.sqlite3-wal
+storage/database/*.sqlite3-wal.env
