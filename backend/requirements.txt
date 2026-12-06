@@ -8,5 +8,13 @@ neo4j
 requests
 numpy
 faiss-cpu
-rank-bm25
+
+# LangChain
+langchain
+langchain-core
+langchain-community
+langchain-openai
 langchain-text-splitters
+
+# Retrieval
+rank-bm25
