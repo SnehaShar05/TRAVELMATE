@@ -1,6 +1,4 @@
-
 from typing import Any
-
 from pydantic import BaseModel, Field
 
 
@@ -17,3 +15,4 @@ class QueryResponse(BaseModel):
     answer: str
     sources: list[dict[str, Any]]
     source_ids: list[str]
+    live_data: dict[str, Any] = Field(default_factory=dict)
