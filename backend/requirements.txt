@@ -10,3 +10,5 @@ numpy
 faiss-cpu
 rank-bm25
 langchain-text-splitters
+pytest
+httpx
