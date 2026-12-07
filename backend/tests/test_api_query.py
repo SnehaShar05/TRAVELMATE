@@ -44,6 +44,40 @@ def test_query_returns_rag_and_live_data():
     assert body["live_data"]["weather"]["ok"] is True
 
 
+def test_query_accepts_history_for_follow_up_questions():
+    history = [
+        {"role": "user", "content": "Help me plan a Jaipur trip"},
+        {"role": "assistant", "content": "Here is an itinerary for Jaipur."},
+    ]
+    result = {
+        "answer": "The weather in Jaipur is ...",
+        "sources": [],
+        "source_ids": [],
+        "live_data": {"weather": {"ok": True, "city": "Jaipur"}},
+    }
+
+    with (
+        patch("app.api.query.search_hybrid", return_value=[]),
+        patch("app.api.query.build_context", return_value={"context": "", "sources": []}),
+        patch("app.api.query.run_live_tools", return_value=result["live_data"]) as live_tools,
+        patch("app.api.query.generate_answer", return_value=result) as answer_generator,
+    ):
+        response = client.post(
+            "/api/query",
+            json={
+                "query": "What is the weather these days there?",
+                "history": history,
+            },
+        )
+
+    assert response.status_code == 200
+    live_tools.assert_called_once_with(
+        "What is the weather these days there?",
+        conversation_history=history,
+    )
+    assert answer_generator.call_args.kwargs["conversation_history"] == history
+
+
 def test_query_handles_llm_failure_cleanly():
     with (
         patch("app.api.query.search_hybrid", return_value=[]),

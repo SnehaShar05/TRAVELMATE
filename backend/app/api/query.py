@@ -16,6 +16,9 @@ router = APIRouter()
 def process_query(request: QueryRequest):
     try:
         query = request.query.strip()
+        conversation_history = [
+            turn.model_dump() for turn in request.history
+        ]
 
         # STEP 1: Hybrid retrieval
         retrieved_chunks = search_hybrid(
@@ -31,7 +34,10 @@ def process_query(request: QueryRequest):
         )
 
         # STEP 3: Run live travel tools (Task 7)
-        live_data = run_live_tools(query)
+        live_data = run_live_tools(
+            query,
+            conversation_history=conversation_history,
+        )
         live_context = format_live_data_for_llm(live_data)
 
         # STEP 4: Generate LLM answer
@@ -40,6 +46,7 @@ def process_query(request: QueryRequest):
             context_data=context_data,
             live_context=live_context,
             live_data=live_data,
+            conversation_history=conversation_history,
         )
 
         return result

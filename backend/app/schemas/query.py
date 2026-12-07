@@ -1,5 +1,10 @@
-from typing import Any
+from typing import Any, Literal
 from pydantic import BaseModel, Field
+
+
+class ConversationTurn(BaseModel):
+    role: Literal["user", "assistant"]
+    content: str = Field(..., min_length=1, max_length=2000)
 
 
 class QueryRequest(BaseModel):
@@ -9,6 +14,7 @@ class QueryRequest(BaseModel):
         max_length=1000,
         description="User's travel-related question"
     )
+    history: list[ConversationTurn] = Field(default_factory=list, max_length=8)
 
 
 class QueryResponse(BaseModel):

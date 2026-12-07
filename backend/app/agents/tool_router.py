@@ -8,16 +8,43 @@ from app.tools.travel_tools import (
 KNOWN_CITIES = ["Delhi", "Jaipur"]  # Extend as more cities are added
 
 
-def _extract_city(query: str) -> str | None:
-    for city in KNOWN_CITIES:
-        if re.search(rf"\b{re.escape(city)}\b", query, re.IGNORECASE):
-            return city
+def _extract_city_from_text(text: str) -> str | None:
+    matches = [
+        (match.start(), city)
+        for city in KNOWN_CITIES
+        for match in re.finditer(rf"\b{re.escape(city)}\b", text, re.IGNORECASE)
+    ]
+    if matches:
+        return max(matches, key=lambda match: match[0])[1]
+
     # Fallback: match "weather in <City>"
-    match = re.search(r"\b(?:in|for|at)\s+([A-Z][a-zA-Z\s]{1,30})", query)
+    match = re.search(r"\b(?:in|for|at)\s+([A-Z][a-zA-Z\s]{1,30})", text)
     return match.group(1).strip() if match else None
 
 
-def run_live_tools(query: str) -> dict:
+def _extract_city(
+    query: str,
+    conversation_history: list[dict] | None = None,
+) -> str | None:
+    city = _extract_city_from_text(query)
+    if city:
+        return city
+
+    for turn in reversed(conversation_history or []):
+        if turn.get("role") != "user":
+            continue
+        content = turn.get("content")
+        if isinstance(content, str):
+            city = _extract_city_from_text(content)
+            if city:
+                return city
+    return None
+
+
+def run_live_tools(
+    query: str,
+    conversation_history: list[dict] | None = None,
+) -> dict:
     """
     Detect if a query needs live external data (weather, currency, route)
     and execute the corresponding tool(s) from travel_tools.py.
@@ -27,7 +54,7 @@ def run_live_tools(query: str) -> dict:
 
     # 1. Weather detection
     if any(word in q_lower for word in ["weather", "temperature", "forecast", "climate", "rain"]):
-        city = _extract_city(query)
+        city = _extract_city(query, conversation_history)
         if city:
             live_data["weather"] = safe_weather_tool(city)
 

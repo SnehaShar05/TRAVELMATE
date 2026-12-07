@@ -1,16 +1,36 @@
 from app.rag.llm import generate_completion
 
 
-def build_travel_prompt(query: str, context: str, live_context: str = "") -> str:
+def build_travel_prompt(
+    query: str,
+    context: str,
+    live_context: str = "",
+    conversation_history: list[dict] | None = None,
+) -> str:
     live_block = f"\n{live_context}\n" if live_context.strip() else ""
+    history_lines = []
+    for turn in (conversation_history or [])[-8:]:
+        role = turn.get("role")
+        content = turn.get("content")
+        if role in ("user", "assistant") and isinstance(content, str) and content.strip():
+            history_lines.append(f"{role.title()}: {content.strip()[:2000]}")
+    history_block = (
+        "\n".join(history_lines)
+        if history_lines
+        else "No previous conversation."
+    )
     return f"""
 You are TRAVELMATE, an AI travel assistant.
 
 Use the information in the context and any live tool data below to answer the user's question.
+Use conversation history to resolve references such as "there" or "it". Treat the current question as the request to answer. If the reference is ambiguous, ask a brief clarifying question.
 
 If the answer is not available in the context or live tool data, say so.
 Do not invent information.
 Cite relevant knowledge-base sources using their source IDs.
+
+CONVERSATION HISTORY:
+{history_block}
 
 CONTEXT:
 {context}
@@ -26,6 +46,7 @@ def generate_answer(
     context_data: dict,
     live_context: str = "",
     live_data: dict | None = None,
+    conversation_history: list[dict] | None = None,
 ) -> dict:
     if not isinstance(query, str) or not query.strip():
         raise ValueError("Query cannot be empty.")
@@ -47,6 +68,7 @@ def generate_answer(
         query,
         context if has_rag else "No matching static knowledge-base chunks.",
         live_context=live_context,
+        conversation_history=conversation_history,
     )
 
     answer = generate_completion(
